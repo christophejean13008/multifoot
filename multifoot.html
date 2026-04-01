@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Le Gardien de But – Tables de multiplication</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@700;900&display=swap');
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:'Nunito',sans-serif; background:#1a472a; color:white; height:100vh; overflow:hidden; user-select:none; }
+  .fk { font-family:'Fredoka One',cursive; }
+
+  #screen-select {
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    height:100vh; gap:14px; padding:20px;
+    background:radial-gradient(ellipse at top,#0d6b3a 0%,#0a4a28 60%,#051a0f 100%);
+  }
+  #screen-select h1 {
+    font-family:'Fredoka One',cursive; font-size:clamp(2rem,5vw,3.2rem);
+    letter-spacing:3px; text-shadow:3px 3px 0 #000,0 0 30px #4dff8f; text-align:center;
+  }
+  .subtitle { font-size:.9rem; color:#a8e6c0; letter-spacing:1px; text-align:center; }
+
+  .tables-grid { display:grid; grid-template-columns:repeat(5,1fr); gap:9px; max-width:400px; width:100%; }
+  .table-btn {
+    background:rgba(255,255,255,.08); border:2px solid rgba(255,255,255,.2); border-radius:12px;
+    color:white; font-family:'Fredoka One',cursive; font-size:1.5rem; letter-spacing:1px;
+    padding:12px 0; cursor:pointer; transition:all .2s;
+  }
+  .table-btn.selected { background:#ffcc00; border-color:#ff8800; color:#1a1a1a; box-shadow:0 0 14px #ffcc00aa; transform:scale(1.08); }
+  .table-btn:hover:not(.selected) { background:rgba(255,255,255,.18); border-color:#4dff8f; }
+
+  .timer-row { display:flex; align-items:center; gap:10px; flex-wrap:wrap; justify-content:center; }
+  .timer-row span { font-size:.9rem; color:#a8e6c0; }
+  .timer-opt {
+    background:rgba(255,255,255,.08); border:2px solid rgba(255,255,255,.2); border-radius:10px;
+    color:white; font-family:'Fredoka One',cursive; font-size:1.2rem; letter-spacing:1px;
+    padding:8px 14px; cursor:pointer; transition:all .2s;
+  }
+  .timer-opt.selected { background:#44aaff; border-color:#0077ff; color:#fff; box-shadow:0 0 12px #44aaffaa; transform:scale(1.08); }
+  .timer-opt:hover:not(.selected) { border-color:#44aaff; }
+
+  .start-btn {
+    background:linear-gradient(135deg,#ffcc00,#ff8800); color:#1a1a1a;
+    font-family:'Fredoka One',cursive; font-size:1.7rem; letter-spacing:2px;
+    border:none; border-radius:50px; padding:14px 46px; cursor:pointer;
+    box-shadow:0 5px 0 #b35900,0 0 28px #ff880055; transition:all .15s; margin-top:4px;
+  }
+  .start-btn:hover { transform:translateY(-3px); box-shadow:0 8px 0 #b35900,0 0 38px #ff880088; }
+  .start-btn:active { transform:translateY(3px); box-shadow:0 2px 0 #b35900; }
+  .start-btn:disabled { opacity:.4; cursor:not-allowed; transform:none; }
+
+  #screen-game { display:none; position:relative; width:100vw; height:100vh; overflow:hidden; }
+
+  #pitch-bg { position:absolute; inset:0; width:100%; height:100%; }
+
+  /* BARRE PRÉNOM */
+  #prenom-bar {
+    position:absolute; top:12px; left:50%; transform:translateX(-50%);
+    display:flex; align-items:center; gap:10px; z-index:10;
+  }
+  #prenom-btn {
+    background:rgba(255,255,255,.12); border:2px solid rgba(255,255,255,.3);
+    color:#cef; font-family:'Nunito',sans-serif; font-size:.85rem; font-weight:700;
+    padding:6px 14px; border-radius:50px; cursor:pointer; transition:all .2s;
+  }
+  #prenom-btn:hover { background:rgba(255,255,255,.22); border-color:#fff; }
+  #prenom-affiche {
+    font-family:'Fredoka One',cursive; font-size:1rem; color:#ff4444;
+    text-shadow:1px 1px 3px #000; letter-spacing:1px;
+  }
+
+  /* MODAL PRÉNOM */
+  #prenom-modal {
+    display:none; position:fixed; inset:0; background:rgba(0,0,0,.7);
+    z-index:200; align-items:center; justify-content:center;
+  }
+  #prenom-modal.open { display:flex; }
+  #prenom-box {
+    background:linear-gradient(135deg,#0d4a22,#0a3018);
+    border:3px solid rgba(255,255,255,.25); border-radius:20px;
+    padding:28px 36px; text-align:center; min-width:280px;
+    box-shadow:0 20px 60px #000a;
+  }
+  #prenom-title { font-family:'Fredoka One',cursive; font-size:1.5rem; margin-bottom:16px; color:#fff; }
+  #prenom-input {
+    width:100%; padding:10px 16px; border-radius:12px;
+    border:2px solid rgba(255,255,255,.3); background:rgba(255,255,255,.1);
+    color:white; font-family:'Fredoka One',cursive; font-size:1.4rem;
+    text-align:center; outline:none; letter-spacing:2px;
+  }
+  #prenom-input:focus { border-color:#ffcc00; background:rgba(255,255,255,.18); }
+  .pmodal-btn {
+    background:linear-gradient(135deg,#ffcc00,#ff8800); color:#1a1a1a;
+    font-family:'Fredoka One',cursive; font-size:1rem; letter-spacing:1px;
+    border:none; border-radius:50px; padding:9px 24px; cursor:pointer;
+    box-shadow:0 3px 0 #b35900; transition:all .15s;
+  }
+  .pmodal-btn:hover { transform:translateY(-2px); }
+  .pmodal-btn.cancel { background:rgba(255,255,255,.15); color:#fff; box-shadow:none; border:2px solid rgba(255,255,255,.2); }
+  .pmodal-btn.cancel:hover { background:rgba(255,80,40,.4); }
+
+  /* KEEPER SVG inline — positionné dans goal-wrap */
+  #keeper {
+    position:absolute;
+    top:38%; left:50%;
+    transform:translate(-50%, 0);
+    width:clamp(70px,14vw,120px);
+    transition:left .4s cubic-bezier(.4,0,.2,1), top .4s;
+    z-index:15; pointer-events:none;
+    filter:drop-shadow(0 4px 8px #000c);
+  }
+
+
+  #goal-wrap {
+    position:absolute;
+    top:4%; left:50%; transform:translateX(-50%);
+    width:min(82vw,640px);
+    /* hauteur = ratio viewBox 280/600 de la cage */
+  }
+  #goal-svg { display:block; width:100%; filter:drop-shadow(0 8px 20px #000a); }
+
+
+  /* Boutons à l'intérieur de goal-wrap — positionnés en % */
+  .answer-btn {
+    position:absolute; font-family:'Fredoka One',cursive;
+    font-size:clamp(1.3rem,3.5vw,2.2rem); letter-spacing:1px;
+    background:rgba(0,0,0,.45); backdrop-filter:blur(4px);
+    border:3px solid rgba(255,255,255,.5); border-radius:50%;
+    width:clamp(58px,10vw,82px); height:clamp(58px,10vw,82px);
+    display:flex; align-items:center; justify-content:center; color:white;
+    cursor:pointer; transition:all .2s; z-index:30;
+    text-shadow:1px 1px 3px #000; box-shadow:0 4px 14px #0008;
+    transform:translate(-50%,-50%);
+  }
+  .answer-btn:hover { transform:translate(-50%,-50%) scale(1.18); background:rgba(255,204,0,.35); border-color:#ffcc00; }
+
+  /* Positions : bas-gauche, haut-gauche, haut-milieu, haut-droite, bas-droite */
+  /* Toutes dans la zone filet : x entre 10%–90%, y entre 10%–80% de goal-wrap */
+  #ans0 { left:14%; top:78%; }
+  #ans1 { left:14%; top:22%; }
+  #ans2 { left:50%; top:14%; }
+  #ans3 { left:86%; top:22%; }
+  #ans4 { left:86%; top:78%; }
+
+  #ball-wrap { position:absolute; bottom:12%; left:50%; transform:translateX(-50%); text-align:center; z-index:20; }
+  #ball-svg { width:clamp(110px,18vw,160px); filter:drop-shadow(0 6px 14px #000b); }
+  #ball-question { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); font-family:'Fredoka One',cursive; font-size:clamp(1.8rem,5vw,3.2rem); letter-spacing:2px; color:white; text-shadow:2px 2px 6px #000, 0 0 20px rgba(0,0,0,.8); white-space:nowrap; }
+
+  #hud {
+    position:absolute; top:8px; left:50%; transform:translateX(-50%);
+    display:flex; gap:16px; z-index:40;
+    background:rgba(0,0,0,.45); padding:6px 18px; border-radius:50px;
+    font-size:.85rem; font-weight:900; letter-spacing:1px; align-items:center;
+  }
+  .hud-item { display:flex; align-items:center; gap:4px; }
+
+  #timer-bar-wrap {
+    position:absolute; bottom:5%; left:50%; transform:translateX(-50%);
+    width:min(70vw,500px); z-index:40;
+  }
+  #timer-track {
+    background:rgba(0,0,0,.4); border-radius:50px; height:14px;
+    border:2px solid rgba(255,255,255,.2); overflow:hidden;
+  }
+  #timer-fill {
+    height:100%; border-radius:50px; width:100%;
+    background:linear-gradient(90deg,#4dff8f,#ffcc00);
+    transition:width .9s linear, background .5s;
+  }
+  #timer-fill.danger { background:linear-gradient(90deg,#ff4422,#ff8800); }
+  #timer-label {
+    text-align:center; font-family:'Fredoka One',cursive; font-size:1.1rem;
+    letter-spacing:1px; margin-top:3px; text-shadow:1px 1px 3px #000;
+  }
+
+  #btn-back {
+    position:absolute; top:8px; left:10px; z-index:50;
+    background:rgba(0,0,0,.45); border:2px solid rgba(255,255,255,.25);
+    color:white; font-family:'Fredoka One',cursive; font-size:1rem; letter-spacing:1px;
+    padding:6px 14px; border-radius:50px; cursor:pointer; transition:all .2s;
+  }
+  #btn-back:hover { background:rgba(255,80,40,.6); border-color:#ff5533; }
+
+  #overlay {
+    position:absolute; inset:0; display:none; flex-direction:column;
+    align-items:center; justify-content:center; z-index:60;
+    background:rgba(0,0,0,.68); backdrop-filter:blur(4px); text-align:center; padding:20px;
+  }
+  #overlay.show { display:flex; }
+  #overlay-emoji { display:none; }
+  #overlay-title { font-family:'Fredoka One',cursive; font-size:clamp(2rem,6vw,4rem); letter-spacing:3px; margin:8px 0 10px; }
+  #overlay-msg { font-size:clamp(1.4rem,4vw,2.8rem); color:#fff; max-width:600px; line-height:1.5; font-family:'Fredoka One',cursive; letter-spacing:2px; }
+  #overlay-btn {
+    margin-top:16px; background:linear-gradient(135deg,#ffcc00,#ff8800); color:#1a1a1a;
+    font-family:'Fredoka One',cursive; font-size:1.4rem; letter-spacing:2px;
+    border:none; border-radius:50px; padding:11px 36px; cursor:pointer;
+    box-shadow:0 4px 0 #b35900; transition:all .15s;
+  }
+  #overlay-btn:hover { transform:translateY(-2px); }
+  #overlay-back {
+    margin-top:10px; background:transparent; color:#aaa;
+    font-family:'Nunito',sans-serif; font-size:.9rem; font-weight:700;
+    border:2px solid rgba(255,255,255,.2); border-radius:50px; padding:7px 24px;
+    cursor:pointer; transition:all .2s;
+  }
+  #overlay-back:hover { color:white; border-color:rgba(255,255,255,.5); }
+
+  .confetti-piece { position:absolute; width:10px; height:10px; border-radius:2px; animation:confettiFall 1.2s ease-out forwards; z-index:70; }
+  @keyframes confettiFall { 0%{transform:translateY(-20px) rotate(0deg);opacity:1} 100%{transform:translateY(300px) rotate(720deg);opacity:0} }
+  @keyframes bounce { from{transform:translateY(0)} to{transform:translateY(-14px)} }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.5} }
+  .timer-urgent { animation:pulse .5s ease infinite; }
+
+  /* CÉLÉBRATION GARDIEN */
+  @keyframes keeperCelebrate {
+    0%   { transform:translate(-50%,0) scale(1) rotate(0deg); }
+    15%  { transform:translate(-50%,-22%) scale(1.18) rotate(-12deg); }
+    30%  { transform:translate(-50%,-28%) scale(1.22) rotate(10deg); }
+    45%  { transform:translate(-50%,-18%) scale(1.15) rotate(-8deg); }
+    60%  { transform:translate(-50%,-24%) scale(1.2) rotate(6deg); }
+    75%  { transform:translate(-50%,-12%) scale(1.1) rotate(-4deg); }
+    90%  { transform:translate(-50%,-6%) scale(1.05) rotate(2deg); }
+    100% { transform:translate(-50%,0) scale(1) rotate(0deg); }
+  }
+  .keeper-celebrate { animation:keeperCelebrate 1.1s cubic-bezier(.36,.07,.19,.97) forwards; }
+
+  /* ÉTOILES CÉLÉBRATION */
+  .star-burst {
+    position:absolute; font-size:1.6rem; pointer-events:none; z-index:65;
+    animation:starFly 1s ease-out forwards;
+  }
+  @keyframes starFly {
+    0%   { transform:translate(0,0) scale(0.2) rotate(0deg); opacity:1; }
+    60%  { opacity:1; }
+    100% { transform:translate(var(--sx), var(--sy)) scale(1.2) rotate(var(--sr)); opacity:0; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Modal prénom -->
+<div id="prenom-modal">
+  <div id="prenom-box">
+    <div id="prenom-title">👤 Prénom de l'élève</div>
+    <input id="prenom-input" type="text" placeholder="ex : Lucas" maxlength="12" autocomplete="off"/>
+    <div style="display:flex;gap:10px;justify-content:center;margin-top:6px">
+      <button class="pmodal-btn" onclick="validerPrenom()">✅ Valider</button>
+      <button class="pmodal-btn cancel" onclick="fermerModal()">✖ Annuler</button>
+    </div>
+  </div>
+</div>
+
+<div id="screen-select">
+  <!-- Bouton prénom -->
+  <div id="prenom-bar">
+    <button id="prenom-btn" onclick="demanderPrenom()">👤 Prénom de l'élève</button>
+    <span id="prenom-affiche"></span>
+  </div>
+  <div style="font-size:2.5rem">⚽</div>
+  <h1>LE GARDIEN<br>DE BUT</h1>
+  <p class="subtitle">Choisis les tables à travailler</p>
+  <div class="tables-grid" id="tables-grid"></div>
+  <div class="timer-row">
+    <span>⏱ Temps :</span>
+    <button class="timer-opt" data-s="60">1 min</button>
+    <button class="timer-opt selected" data-s="120">2 min</button>
+    <button class="timer-opt" data-s="180">3 min</button>
+    <button class="timer-opt" data-s="300">5 min</button>
+    <button class="timer-opt" data-s="0">∞</button>
+  </div>
+  <p class="subtitle" style="font-size:.8rem;color:#7ecfa0">Plusieurs tables combinables !</p>
+  <button class="start-btn" id="start-btn" disabled onclick="startGame()">⚽ JOUER !</button>
+</div>
+
+<div id="screen-game">
+
+  <svg id="pitch-bg" viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="gPitch" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#1d6b3a"/><stop offset="100%" stop-color="#145228"/>
+      </linearGradient>
+    </defs>
+    <rect width="800" height="500" fill="url(#gPitch)"/>
+    <rect x="0"   y="0" width="80"  height="500" fill="#196332" opacity=".5"/>
+    <rect x="160" y="0" width="80"  height="500" fill="#196332" opacity=".5"/>
+    <rect x="320" y="0" width="80"  height="500" fill="#196332" opacity=".5"/>
+    <rect x="480" y="0" width="80"  height="500" fill="#196332" opacity=".5"/>
+    <rect x="640" y="0" width="80"  height="500" fill="#196332" opacity=".5"/>
+    <line x1="0" y1="250" x2="800" y2="250" stroke="rgba(255,255,255,.3)" stroke-width="2"/>
+    <circle cx="400" cy="250" r="60" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="2"/>
+    <rect x="200" y="0" width="400" height="100" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="2"/>
+    <rect x="300" y="0" width="200" height="50"  fill="none" stroke="rgba(255,255,255,.2)"  stroke-width="2"/>
+    <radialGradient id="light1" cx="20%" cy="0%" r="60%"><stop offset="0%" stop-color="#fff" stop-opacity=".04"/><stop offset="100%" stop-color="#fff" stop-opacity="0"/></radialGradient>
+    <radialGradient id="light2" cx="80%" cy="0%" r="60%"><stop offset="0%" stop-color="#fff" stop-opacity=".04"/><stop offset="100%" stop-color="#fff" stop-opacity="0"/></radialGradient>
+    <rect width="800" height="500" fill="url(#light1)"/>
+    <rect width="800" height="500" fill="url(#light2)"/>
+  </svg>
+
+  <!-- Conteneur cage + boutons réponses : tout est positionné relativement à ce div -->
+  <div id="goal-wrap">
+    <svg id="goal-svg" viewBox="0 0 600 280" xmlns="http://www.w3.org/2000/svg">
+      <defs><pattern id="net" x="0" y="0" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M0 0 L20 0 M0 0 L0 20" stroke="rgba(255,255,255,.55)" stroke-width="1.2" fill="none"/></pattern></defs>
+      <rect x="10" y="10" width="580" height="240" fill="url(#net)" rx="2"/>
+      <rect x="5"   y="5"   width="14"  height="260" rx="5" fill="#f0f0f0" stroke="#ccc" stroke-width="1"/>
+      <rect x="581" y="5"   width="14"  height="260" rx="5" fill="#f0f0f0" stroke="#ccc" stroke-width="1"/>
+      <rect x="5"   y="5"   width="590" height="14"  rx="5" fill="#f0f0f0" stroke="#ccc" stroke-width="1"/>
+      <rect x="5" y="264" width="590" height="8" rx="3" fill="rgba(255,255,255,.6)"/>
+      <ellipse cx="300" cy="276" rx="295" ry="8" fill="rgba(0,0,0,.3)"/>
+    </svg>
+
+    <div id="keeper">
+      <svg id="keeper-svg" viewBox="0 0 100 130" xmlns="http://www.w3.org/2000/svg">
+        <!-- Corps maillot jaune -->
+        <rect x="30" y="48" width="40" height="38" rx="6" fill="#f5c800"/>
+        <!-- Bandes maillot -->
+        <rect x="30" y="54" width="40" height="6" fill="#e6a800" opacity=".5"/>
+        <!-- Tête -->
+        <circle cx="50" cy="36" r="16" fill="#f5cba7"/>
+        <!-- Cheveux -->
+        <ellipse cx="50" cy="22" rx="16" ry="8" fill="#4a2800"/>
+        <rect x="34" y="22" width="32" height="8" fill="#4a2800" rx="2"/>
+        <!-- Oreilles -->
+        <ellipse cx="34" cy="36" rx="4" ry="5" fill="#f5cba7"/>
+        <ellipse cx="66" cy="36" rx="4" ry="5" fill="#f5cba7"/>
+        <!-- Yeux -->
+        <ellipse cx="44" cy="36" rx="3" ry="3.5" fill="white"/>
+        <ellipse cx="56" cy="36" rx="3" ry="3.5" fill="white"/>
+        <circle cx="44.8" cy="36.8" r="2" fill="#222"/>
+        <circle cx="56.8" cy="36.8" r="2" fill="#222"/>
+        <!-- Bouche -->
+        <path d="M44 43 Q50 47 56 43" stroke="#c0774a" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+        <!-- Short -->
+        <rect x="32" y="84" width="16" height="18" rx="3" fill="#1a3a8a"/>
+        <rect x="52" y="84" width="16" height="18" rx="3" fill="#1a3a8a"/>
+        <!-- Chaussettes + crampons -->
+        <rect x="32" y="100" width="14" height="12" rx="2" fill="#eee"/>
+        <rect x="54" y="100" width="14" height="12" rx="2" fill="#eee"/>
+        <rect x="32" y="109" width="14" height="5" rx="2" fill="#222"/>
+        <rect x="54" y="109" width="14" height="5" rx="2" fill="#222"/>
+        <!-- Bras gauche -->
+        <rect x="10" y="50" width="22" height="14" rx="7" fill="#f5c800"/>
+        <!-- Gant gauche -->
+        <ellipse cx="14" cy="57" rx="9" ry="10" fill="#cc6600"/>
+        <ellipse cx="14" cy="57" rx="7" ry="8" fill="#e07820"/>
+        <!-- Bras droit -->
+        <rect x="68" y="50" width="22" height="14" rx="7" fill="#f5c800"/>
+        <!-- Gant droit -->
+        <ellipse cx="86" cy="57" rx="9" ry="10" fill="#cc6600"/>
+        <ellipse cx="86" cy="57" rx="7" ry="8" fill="#e07820"/>
+        <!-- Prénom sur le tee-shirt -->
+        <text id="keeper-name-shirt" x="50" y="72" text-anchor="middle" font-family="'Fredoka One',cursive" font-size="7" fill="#cc0000" font-weight="bold" letter-spacing="0.5"></text>
+      </svg>
+    </div>
+
+    <!-- 5 boutons réponses positionnés à l'intérieur de goal-wrap -->
+    <button class="answer-btn" id="ans0" onclick="checkAnswer(0)">?</button>
+    <button class="answer-btn" id="ans1" onclick="checkAnswer(1)">?</button>
+    <button class="answer-btn" id="ans2" onclick="checkAnswer(2)">?</button>
+    <button class="answer-btn" id="ans3" onclick="checkAnswer(3)">?</button>
+    <button class="answer-btn" id="ans4" onclick="checkAnswer(4)">?</button>
+  </div>
+
+  <div id="ball-wrap">
+    <svg id="ball-svg" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+      <defs><radialGradient id="ballGrad" cx="35%" cy="30%"><stop offset="0%" stop-color="#fff"/><stop offset="100%" stop-color="#ccc"/></radialGradient></defs>
+      <circle cx="50" cy="50" r="48" fill="url(#ballGrad)" stroke="#333" stroke-width="2"/>
+      <polygon points="50,18 60,30 50,42 40,30" fill="#222" opacity=".85"/>
+      <polygon points="82,38 70,38 65,52 74,60 84,52" fill="#222" opacity=".85"/>
+      <polygon points="74,72 63,64 50,70 50,84 63,84" fill="#222" opacity=".85"/>
+      <polygon points="26,72 37,64 50,70 50,84 37,84" fill="#222" opacity=".85"/>
+      <polygon points="18,38 30,38 35,52 26,60 16,52" fill="#222" opacity=".85"/>
+    </svg>
+    <div id="ball-question">6 × 7</div>
+  </div>
+
+  <div id="hud">
+    <div class="hud-item"><span>✅</span><span id="hud-score">0</span></div>
+    <div class="hud-item"><span>❌</span><span id="hud-errors">0</span></div>
+    <div class="hud-item"><span>🎯</span><span id="hud-q">0</span></div>
+  </div>
+
+  <button id="btn-back" onclick="confirmBack()">⬅ Menu</button>
+
+  <div id="timer-bar-wrap" style="display:none">
+    <div id="timer-track"><div id="timer-fill"></div></div>
+    <div id="timer-label">2:00</div>
+  </div>
+
+  <div id="overlay">
+    <div id="overlay-emoji">⚽</div>
+    <div id="overlay-title">BUT !</div>
+    <div id="overlay-msg"></div>
+    <button id="overlay-btn" onclick="nextQuestion()">▶ SUIVANT</button>
+    <button id="overlay-back" onclick="backToSelect()">↩ Retour au menu</button>
+  </div>
+
+</div>
+
+<script>
+// ── PRÉNOM ──
+let prenomEleve = '';
+
+function demanderPrenom() {
+  document.getElementById('prenom-input').value = prenomEleve;
+  document.getElementById('prenom-modal').classList.add('open');
+  setTimeout(() => document.getElementById('prenom-input').focus(), 100);
+}
+function validerPrenom() {
+  const val = document.getElementById('prenom-input').value.trim();
+  prenomEleve = val;
+  const aff = document.getElementById('prenom-affiche');
+  aff.textContent = val ? '— ' + val : '';
+  document.getElementById('prenom-modal').classList.remove('open');
+  updateKeeperName();
+}
+function fermerModal() {
+  document.getElementById('prenom-modal').classList.remove('open');
+}
+document.getElementById('prenom-input').addEventListener('keydown', e => {
+  if (e.key==='Enter') validerPrenom();
+  if (e.key==='Escape') fermerModal();
+});
+function updateKeeperName() {
+  const name = prenomEleve.toUpperCase().slice(0,8);
+  const el = document.getElementById('keeper-name-shirt');
+  if (el) el.textContent = name;
+}
+
+// ── ÉTAT ──
+let selectedTables = [];
+let selectedSeconds = 120;
+let questions = [];
+let current = 0;
+let score = 0;
+let errors = 0;
+let correctIdx = 0;
+let timerInterval = null;
+let timeLeft = 0;
+let totalTime = 0;
+let gameLocked = false;
+
+const grid = document.getElementById('tables-grid');
+for (let t = 2; t <= 10; t++) {
+  const btn = document.createElement('button');
+  btn.className = 'table-btn';
+  btn.textContent = '× ' + t;
+  btn.dataset.table = t;
+  btn.onclick = () => toggleTable(t, btn);
+  grid.appendChild(btn);
+}
+function toggleTable(t, btn) {
+  const i = selectedTables.indexOf(t);
+  if (i === -1) { selectedTables.push(t); btn.classList.add('selected'); }
+  else          { selectedTables.splice(i,1); btn.classList.remove('selected'); }
+  document.getElementById('start-btn').disabled = selectedTables.length === 0;
+}
+
+document.querySelectorAll('.timer-opt').forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll('.timer-opt').forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+    selectedSeconds = parseInt(btn.dataset.s);
+  };
+});
+
+function startGame() {
+  score = 0; errors = 0; current = 0; gameLocked = false;
+  questions = generateQuestions();
+  document.getElementById('screen-select').style.display = 'none';
+  document.getElementById('screen-game').style.display   = 'block';
+  document.getElementById('overlay').classList.remove('show');
+  if (selectedSeconds > 0) {
+    timeLeft = totalTime = selectedSeconds;
+    document.getElementById('timer-bar-wrap').style.display = 'block';
+    startTimer();
+  } else {
+    document.getElementById('timer-bar-wrap').style.display = 'none';
+  }
+  loadQuestion();
+}
+
+function startTimer() {
+  clearInterval(timerInterval);
+  updateTimerUI();
+  timerInterval = setInterval(() => {
+    timeLeft--;
+    updateTimerUI();
+    if (timeLeft <= 0) { clearInterval(timerInterval); if (!gameLocked) timeUp(); }
+  }, 1000);
+}
+
+function updateTimerUI() {
+  const pct = totalTime > 0 ? timeLeft / totalTime : 1;
+  const fill = document.getElementById('timer-fill');
+  const label = document.getElementById('timer-label');
+  fill.style.width = (pct * 100) + '%';
+  const m = Math.floor(timeLeft / 60);
+  const s = timeLeft % 60;
+  label.textContent = m + ':' + String(s).padStart(2,'0');
+  const danger = pct < 0.25;
+  fill.classList.toggle('danger', danger);
+  label.classList.toggle('timer-urgent', danger && timeLeft <= 10);
+}
+
+function timeUp() {
+  gameLocked = true; lockAnswers();
+  const ov = document.getElementById('overlay');
+  const btn = document.getElementById('overlay-btn');
+  document.getElementById('overlay-emoji').textContent = '⏰';
+  document.getElementById('overlay-title').textContent = 'TEMPS ÉCOULÉ !';
+  document.getElementById('overlay-title').style.color = '#ff8800';
+  document.getElementById('overlay-msg').innerHTML = `Score final : <b>${score}</b> bonnes réponses<br>Erreurs : <b>${errors}</b><br><br>${score >= 8 ? '🏆 Excellent gardien !' : score >= 5 ? '🥇 Bon match !' : '🎯 Continue l\'entraînement !'}`;
+  btn.textContent = '🔄 REJOUER';
+  btn.onclick = () => { ov.classList.remove('show'); restartSameConfig(); };
+  ov.classList.add('show');
+  if (score >= 5) spawnConfetti(40);
+}
+
+function generateQuestions() {
+  const pool = [];
+  selectedTables.forEach(t => { for (let i = 1; i <= 10; i++) pool.push({ a:t, b:i, res:t*i }); });
+  for (let i = pool.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [pool[i], pool[j]] = [pool[j], pool[i]];
+  }
+  return pool.concat(pool,pool,pool,pool).slice(0,200);
+}
+
+function loadQuestion() {
+  if (gameLocked) return;
+  if (current >= questions.length) questions = questions.concat(generateQuestions());
+  const q = questions[current];
+  document.getElementById('ball-question').textContent = q.a + ' × ' + q.b;
+  updateHud();
+  const opts = generateOptions(q.res);
+  correctIdx = Math.floor(Math.random() * 5);
+  opts.splice(correctIdx, 0, q.res);
+  opts.splice(5);
+  for (let i = 0; i < 5; i++) {
+    const btn = document.getElementById('ans' + i);
+    btn.textContent = opts[i];
+    btn.dataset.val = opts[i];
+    btn.style.background = 'rgba(255,255,255,0.15)';
+    btn.style.borderColor = 'rgba(255,255,255,0.4)';
+    btn.style.pointerEvents = 'auto';
+    if (i === 2) btn.style.transform = 'translateX(-50%)';
+  }
+  document.getElementById('keeper').classList.remove('keeper-celebrate');
+  const keeper = document.getElementById('keeper');
+  keeper.style.transition = 'left .4s cubic-bezier(.4,0,.2,1), top .4s';
+  keeper.style.top = '38%'; keeper.style.left = '50%';
+  keeper.style.transform = 'translate(-50%, 0)';
+  updateKeeperName();
+}
+
+function generateOptions(correct) {
+  const set = new Set();
+  while (set.size < 4) {
+    const delta = (Math.floor(Math.random() * 6) + 1) * (Math.random() < .5 ? 1 : -1);
+    const v = correct + delta;
+    if (v > 0 && v !== correct) set.add(v);
+  }
+  return [...set];
+}
+
+function checkAnswer(idx) {
+  if (gameLocked) return;
+  lockAnswers();
+  const q = questions[current];
+  const chosen = parseInt(document.getElementById('ans' + idx).dataset.val);
+  const ok = chosen === q.res;
+  if (ok) {
+    document.getElementById('ans' + idx).style.background = '#00cc55';
+    document.getElementById('ans' + idx).style.borderColor = '#00ff77';
+    score++; keeperSave(idx);
+    setTimeout(() => showOverlay(true, q), 850);
+  } else {
+    document.getElementById('ans' + idx).style.background = '#cc2200';
+    document.getElementById('ans' + idx).style.borderColor = '#ff4422';
+    document.getElementById('ans' + correctIdx).style.background = '#00cc55';
+    errors++; keeperMiss();
+    setTimeout(() => showOverlay(false, q), 850);
+  }
+  updateHud();
+}
+
+function lockAnswers() {
+  for (let i = 0; i < 5; i++) document.getElementById('ans' + i).style.pointerEvents = 'none';
+}
+
+const keeperDirs = [
+  { left:'14%', top:'62%' },
+  { left:'14%', top:'22%' },
+  { left:'50%', top:'20%' },
+  { left:'86%', top:'22%' },
+  { left:'86%', top:'62%' },
+];
+function keeperSave(idx) {
+  const k = document.getElementById('keeper');
+  const d = keeperDirs[idx];
+  k.style.left = d.left; k.style.top = d.top;
+  k.style.transform = 'translate(-50%, 0)';
+
+  // Lance la célébration après que le gardien soit arrivé (~420ms)
+  setTimeout(() => {
+    k.classList.remove('keeper-celebrate');
+    void k.offsetWidth; // reflow pour relancer l'animation
+    k.classList.add('keeper-celebrate');
+    spawnStars(k);
+  }, 420);
+}
+function keeperMiss() {
+  const k = document.getElementById('keeper');
+  k.style.top = '55%';
+}
+
+function showOverlay(ok, q) {
+  if (ok) {
+    // Pas d'overlay opaque — affichage léger directement sur le terrain
+    const ov = document.getElementById('overlay');
+    document.getElementById('overlay-title').textContent = 'ARRÊTÉ !';
+    document.getElementById('overlay-title').style.color = '#4dff8f';
+    document.getElementById('overlay-msg').innerHTML = `${q.a} × ${q.b} = ${q.res} ✅`;
+    document.getElementById('overlay-btn').style.display = 'none';
+    document.getElementById('overlay-back').style.display = 'none';
+    // Fond semi-transparent léger seulement
+    ov.style.background = 'rgba(0,0,0,0.25)';
+    ov.classList.add('show');
+    spawnConfetti(20);
+    setTimeout(() => {
+      ov.classList.remove('show');
+      ov.style.background = '';
+      document.getElementById('overlay-btn').style.display = '';
+      document.getElementById('overlay-back').style.display = '';
+      nextQuestion();
+    }, 2000);
+  } else {
+    const ov = document.getElementById('overlay');
+    const btn = document.getElementById('overlay-btn');
+    document.getElementById('overlay-title').textContent = 'BUT ENCAISSÉ !';
+    document.getElementById('overlay-title').style.color = '#ff5533';
+    document.getElementById('overlay-msg').innerHTML =
+      `${q.a} × ${q.b} = <span style="color:#ffcc00">${q.res}</span><br><span style="font-size:clamp(.9rem,2vw,1.3rem);font-family:'Nunito',sans-serif;color:#ccc;letter-spacing:0">🏃 Cours écrire l'opération sur ton ardoise !<br>Reviens appuyer sur <b>J'AI ÉCRIT</b></span>`;
+    btn.textContent = "✏️ J'AI ÉCRIT !";
+    btn.style.display = '';
+    document.getElementById('overlay-back').style.display = '';
+    btn.onclick = nextQuestion;
+    ov.style.background = '';
+    ov.classList.add('show');
+  }
+}
+
+function nextQuestion() {
+  document.getElementById('overlay').classList.remove('show');
+  current++; loadQuestion();
+}
+
+function confirmBack() {
+  const ov = document.getElementById('overlay');
+  const btn = document.getElementById('overlay-btn');
+  document.getElementById('overlay-emoji').textContent = '🚪';
+  document.getElementById('overlay-title').textContent = 'QUITTER ?';
+  document.getElementById('overlay-title').style.color = '#ffcc00';
+  document.getElementById('overlay-msg').innerHTML = `Score actuel : <b>${score}</b> ✅  |  Erreurs : <b>${errors}</b> ❌<br><br>Tu vas revenir au menu de sélection.`;
+  btn.textContent = '▶ CONTINUER';
+  btn.onclick = () => { ov.classList.remove('show'); };
+  ov.classList.add('show');
+}
+
+function backToSelect() {
+  clearInterval(timerInterval); gameLocked = true;
+  document.getElementById('overlay').classList.remove('show');
+  document.getElementById('screen-game').style.display  = 'none';
+  document.getElementById('screen-select').style.display = 'flex';
+  document.getElementById('overlay-btn').onclick = nextQuestion;
+}
+
+function restartSameConfig() {
+  score = 0; errors = 0; current = 0; gameLocked = false;
+  questions = generateQuestions();
+  document.getElementById('overlay').classList.remove('show');
+  document.getElementById('overlay-btn').onclick = nextQuestion;
+  if (selectedSeconds > 0) {
+    timeLeft = totalTime = selectedSeconds;
+    document.getElementById('timer-bar-wrap').style.display = 'block';
+    startTimer();
+  }
+  loadQuestion();
+}
+
+function updateHud() {
+  document.getElementById('hud-score').textContent  = score;
+  document.getElementById('hud-errors').textContent = errors;
+  document.getElementById('hud-q').textContent      = '# ' + (current + 1);
+}
+
+function spawnStars(keeperEl) {
+  const game = document.getElementById('screen-game');
+  const rect = keeperEl.getBoundingClientRect();
+  const cx = rect.left + rect.width / 2;
+  const cy = rect.top + rect.height / 3;
+  const emojis = ['⭐','✨','🌟','💥','🎉','⚡'];
+  for (let i = 0; i < 8; i++) {
+    const el = document.createElement('div');
+    el.className = 'star-burst';
+    el.textContent = emojis[i % emojis.length];
+    const angle = (i / 8) * Math.PI * 2;
+    const dist = 55 + Math.random() * 40;
+    el.style.setProperty('--sx', Math.cos(angle) * dist + 'px');
+    el.style.setProperty('--sy', Math.sin(angle) * dist + 'px');
+    el.style.setProperty('--sr', (Math.random() * 360) + 'deg');
+    el.style.left = cx + 'px';
+    el.style.top  = cy + 'px';
+    el.style.animationDelay = (i * 0.07) + 's';
+    game.appendChild(el);
+    setTimeout(() => el.remove(), 1400);
+  }
+}
+
+function spawnConfetti(n=30) {
+  const colors = ['#ffcc00','#ff4444','#4dff8f','#44aaff','#ff88ff','#ffffff'];
+  for (let i = 0; i < n; i++) {
+    const el = document.createElement('div');
+    el.className = 'confetti-piece';
+    el.style.left = Math.random() * 100 + 'vw';
+    el.style.top  = '0';
+    el.style.background = colors[Math.floor(Math.random() * colors.length)];
+    el.style.animationDelay    = Math.random() * .7 + 's';
+    el.style.animationDuration = (.7 + Math.random() * .6) + 's';
+    document.getElementById('screen-game').appendChild(el);
+    setTimeout(() => el.remove(), 1500);
+  }
+}
+</script>
+</body>
+</html>
